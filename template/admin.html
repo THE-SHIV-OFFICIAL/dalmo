@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin panel — Movie API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0c0a09;--card:#161210;--line:#2b231d;--paper:#f4ebd6;--red:#e8452c;--amber:#f5b301;--mute:#9a8e7c;--ok:#6fcf8e;
+  --display:'Bebas Neue','Impact',sans-serif;--body:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ink);color:var(--paper);font-family:var(--body);line-height:1.5;min-height:100vh;
+  background-image:radial-gradient(1000px 420px at 85% -10%,rgba(232,69,44,.16),transparent 60%)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--display);font-size:28px;letter-spacing:.06em}.logo b{color:var(--red);font-weight:400}
+.logo small{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.16em;margin-left:8px}
+h2{font-family:var(--display);font-weight:400;font-size:34px;letter-spacing:.03em;margin:30px 0 12px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:600 14px var(--body);padding:11px 20px;border-radius:999px;background:var(--red);color:#fff;transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--paper)}.btn.sm{padding:7px 13px;font-size:12.5px}
+.btn.danger{background:#7a2316}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+label{display:block;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+input[type=text],input[type=password],input[type=number],select{width:100%;background:#0f0c0a;border:1px solid var(--line);color:var(--paper);border-radius:10px;padding:11px 13px;font:15px var(--body)}
+input:focus,select:focus{outline:2px solid var(--amber);outline-offset:1px}
+.login{max-width:400px;margin:12vh auto 0}.login .field{margin-top:14px}
+.msg{font-size:14px;margin-top:12px;min-height:20px}.msg.bad{color:#ff9d8a}.msg.good{color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat .n{font-family:var(--display);font-size:38px;line-height:1}.stat .l{font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+.up{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+@media(max-width:860px){.up{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-top:14px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--mute);cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over,.drop:hover{border-color:var(--amber);background:#1b1511}.drop b{color:var(--paper)}
+.prev{display:flex;gap:14px;min-height:210px}
+.prev img{width:130px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:#211a15;flex:none}
+.prev .ph{width:130px;aspect-ratio:2/3;border-radius:10px;background:#211a15;display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center;padding:8px;flex:none}
+.prev h4{font-size:18px;line-height:1.25}.prev p{color:var(--mute);font-size:13px;margin-top:6px}
+.badge{display:inline-block;font:11px var(--mono);padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-bottom:6px}
+.badge.ok{color:var(--ok);border-color:#244a33}.badge.no{color:#ffb25a;border-color:#5a3b17}
+/* progress bars */
+.bar{height:12px;border-radius:999px;background:#241c17;overflow:hidden;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--amber));border-radius:999px;transition:width .25s}
+.bar.ind>i{width:35%;animation:slide 1.1s infinite ease-in-out}
+@keyframes slide{0%{margin-left:-35%}100%{margin-left:100%}}
+.step{margin-top:16px}.step .row{display:flex;justify-content:space-between;font:12.5px var(--mono);color:var(--mute);margin-bottom:6px}
+.step .row b{color:var(--paper)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:14px}
+.m{background:#100d0b;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:7px}
+.m img,.m .ph2{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#211a15;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.m h5{font-size:15px;font-weight:600;line-height:1.25}.m .meta{font:11px var(--mono);color:var(--mute);display:flex;gap:6px;flex-wrap:wrap}
+.m .acts{display:flex;gap:6px;margin-top:auto}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;padding:18px;z-index:20}.modal.open{display:grid}
+.modal .panel{width:min(440px,100%)}
+[hidden]{display:none!important}
+
+/* glass + glow */
+body{background:#06070b;background-image:none}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.5;pointer-events:none}
+body::before{width:520px;height:520px;left:-150px;top:-120px;background:radial-gradient(circle,rgba(232,69,44,.55),transparent 65%)}
+body::after{width:560px;height:560px;right:-180px;top:35vh;background:radial-gradient(circle,rgba(61,219,217,.26),rgba(245,179,1,.16) 45%,transparent 68%)}
+.panel,.stat,.m{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
+.panel{border-radius:22px}
+input[type=text],input[type=password],input[type=number],select{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.11)}
+input:focus,select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,179,1,.18),0 0 24px rgba(245,179,1,.15)}
+.btn:not(.ghost):not(.danger){background:linear-gradient(135deg,#ff5a3c,#e8452c 55%,#c9321c);box-shadow:0 8px 28px rgba(232,69,44,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.ghost{background:rgba(255,255,255,.05)}
+.bar{background:rgba(255,255,255,.06)}.bar>i{box-shadow:0 0 14px rgba(245,179,1,.55)}
+.top{background:rgba(10,10,14,.5);backdrop-filter:blur(16px);padding-left:16px;padding-right:16px;border-radius:0 0 18px 18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- LOGIN -->
+<section id="loginView" class="login" hidden>
+  <div class="logo" style="text-align:center;margin-bottom:18px">MOVIE<b>/</b>API<small>ADMIN</small></div>
+  <div class="panel">
+    <div class="field" style="margin-top:0"><label for="lu">Username</label><input type="text" id="lu" autocomplete="username"></div>
+    <div class="field"><label for="lp">Password</label><input type="password" id="lp" autocomplete="current-password"></div>
+    <button class="btn" id="loginBtn" style="width:100%;justify-content:center;margin-top:18px">Log in</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="appView" hidden>
+  <div class="top">
+    <div class="logo">MOVIE<b>/</b>API<small>ADMIN PANEL</small></div>
+    <div class="row"><a class="btn ghost sm" href="/site" target="_blank" rel="noopener">Open website</a><button class="btn ghost sm" id="logout">Log out</button></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <h2>Upload a video</h2>
+  <div class="up">
+    <div class="panel">
+      <div class="field" style="margin-top:0"><label for="name">Movie name *</label><input type="text" id="name" placeholder="e.g. Pushpa 2 The Rule" maxlength="120"></div>
+      <div class="grid2">
+        <div class="field"><label for="year">Year</label><input type="number" id="year" placeholder="2024" min="1900" max="2100"></div>
+        <div class="field"><label for="quality">Quality</label>
+          <select id="quality"><option value="">Auto</option><option>360p</option><option>480p</option><option>720p</option><option>1080p</option><option>2160p</option></select></div>
+      </div>
+      <div class="field"><label for="language">Language</label><input type="text" id="language" placeholder="Hindi, English, Tamil…" maxlength="30"></div>
+      <div class="field">
+        <label>Video file *</label>
+        <div class="drop" id="drop"><b>Drop a video here</b> or click to choose<div id="fileInfo" style="margin-top:6px;font-size:13px"></div></div>
+        <input type="file" id="file" hidden>
+      </div>
+      <div class="row" style="margin-top:18px"><button class="btn" id="uploadBtn" disabled>Upload to API</button><span class="msg" id="upMsg" style="margin:0"></span></div>
+
+      <div id="progress" hidden>
+        <div class="step"><div class="row"><span>1 · Uploading to the server</span><b id="p1t">0%</b></div><div class="bar"><i id="p1"></i></div></div>
+        <div class="step"><div class="row"><span>2 · Sending to Telegram</span><b id="p2t">0%</b></div><div class="bar" id="p2b"><i id="p2"></i></div></div>
+        <div class="step"><div class="row"><span>3 · TMDB match &amp; save</span><b id="p3t">waiting</b></div><div class="bar" id="p3b"><i id="p3"></i></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <label>What users will see (from TMDB)</label>
+      <div class="prev" id="prev"><div class="ph">Type a name to see the corrected title and cover</div></div>
+    </div>
+  </div>
+
+  <h2>Movies in the API</h2>
+  <div class="row"><input type="text" id="search" placeholder="Search by name…" style="max-width:340px"></div>
+  <div class="bar ind" id="listBar" hidden style="margin-top:14px"><i></i></div>
+  <div class="list" id="list"></div>
+  <div class="pager" id="pager" hidden><button class="btn ghost sm" id="pgPrev">← Prev</button><span id="pinfo"></span><button class="btn ghost sm" id="pgNext">Next →</button></div>
+</section>
+</div>
+
+<!-- FIX NAME MODAL -->
+<div class="modal" id="fixModal">
+  <div class="panel">
+    <h2 style="margin:0 0 10px;font-size:28px">Correct the name</h2>
+    <p style="color:var(--mute);font-size:14px">Type the right name (and year). We will fetch the TMDB title and cover again.</p>
+    <div class="field"><label for="fname">Name</label><input type="text" id="fname" maxlength="120"></div>
+    <div class="field"><label for="fyear">Year</label><input type="number" id="fyear" min="1900" max="2100"></div>
+    <div class="row" style="margin-top:18px"><button class="btn" id="fsave">Save &amp; re-match</button><button class="btn ghost" id="fcancel">Cancel</button></div>
+    <div class="msg" id="fmsg"></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const H = { 'X-Requested-With': 'admin' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let page = 1, pages = 1, fixId = null, chosen = null, st = {};
+
+async function api(path, opt = {}) {
+  const r = await fetch('/admin/api' + path, { credentials: 'same-origin', ...opt, headers: { ...H, ...(opt.headers || {}) } });
+  const j = await r.json().catch(() => ({ ok: false, error: 'Bad response from server' }));
+  if (r.status === 401) { show(false); }
+  if (!j.ok) throw new Error(j.error || 'Request failed');
+  return j;
+}
+function say(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+function show(loggedIn) { $('#loginView').hidden = loggedIn; $('#appView').hidden = !loggedIn; if (loggedIn) { loadStats(); loadList(); } }
+
+/* ---------- login ---------- */
+async function login() {
+  $('#loginBtn').disabled = true; say($('#loginMsg'), 'Checking…');
+  try {
+    await api('/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: $('#lu').value, password: $('#lp').value }) });
+    $('#lp').value = ''; say($('#loginMsg'), ''); show(true);
+  } catch (e) { say($('#loginMsg'), e.message, 'bad'); }
+  $('#loginBtn').disabled = false;
+}
+$('#loginBtn').onclick = login;
+$('#lp').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('#logout').onclick = async () => { try { await api('/logout', { method: 'POST' }); } catch (e) {} show(false); };
+
+/* ---------- stats ---------- */
+async function loadStats() {
+  try {
+    const s = await api('/stats');
+    $('#stats').innerHTML = [['Movies in API', s.movies], ['Active keys', s.keys_active], ['Total keys', s.keys_total], ['Without TMDB cover', s.unmatched]]
+      .map(([l, n]) => `<div class="stat"><div class="n">${Number(n).toLocaleString()}</div><div class="l">${l}</div></div>`).join('')
+      + (s.tmdb ? '' : '<div class="stat"><div class="n" style="font-size:20px;color:#ffb25a">TMDB off</div><div class="l">Set TMDB_API_KEY to get covers</div></div>');
+  } catch (e) {}
+}
+
+/* ---------- file chooser ---------- */
+const drop = $('#drop'), fileIn = $('#file');
+drop.onclick = () => fileIn.click();
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
+fileIn.onchange = () => fileIn.files[0] && pick(fileIn.files[0]);
+const size = b => b > 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : (b / 1048576).toFixed(1) + ' MB';
+function pick(f) {
+  const max = (st.max_gb || 2) * 1073741824;
+  if (f.size > max) { chosen = null; $('#fileInfo').textContent = `Too large (${size(f.size)}). Limit is ${st.max_gb} GB.`; return check(); }
+  chosen = f; $('#fileInfo').textContent = `${f.name} · ${size(f.size)}`;
+  if (!$('#name').value) { // guess the name from the file name; TMDB will correct it
+    $('#name').value = f.name.replace(/\.[^.]+$/, '').replace(/[._]+/g, ' ').replace(/\b(19|20)\d{2}\b.*$/, '').trim();
+    const y = f.name.match(/\b(19|20)\d{2}\b/); if (y && !$('#year').value) $('#year').value = y[0];
+    preview();
+  }
+  check();
+}
+const check = () => { $('#uploadBtn').disabled = !(chosen && $('#name').value.trim().length > 1); };
+
+/* ---------- live TMDB preview ---------- */
+let pt = null;
+function preview() {
+  clearTimeout(pt); check();
+  const name = $('#name').value.trim();
+  if (name.length < 2) { $('#prev').innerHTML = '<div class="ph">Type a name to see the corrected title and cover</div>'; return; }
+  $('#prev').innerHTML = '<div style="width:100%"><div class="bar ind"><i></i></div><p>Looking it up on TMDB…</p></div>';
+  pt = setTimeout(async () => {
+    try {
+      const p = await api('/tmdb?name=' + encodeURIComponent(name) + '&year=' + encodeURIComponent($('#year').value));
+      $('#prev').innerHTML = p.matched
+        ? `${p.poster ? `<img src="${esc(p.poster)}" referrerpolicy="no-referrer" alt="">` : '<div class="ph">No cover</div>'}
+           <div><span class="badge ok">TMDB match</span><h4>${esc(p.name)}${p.year ? ' (' + p.year + ')' : ''}</h4>
+           <p>${p.rating ? '★ ' + esc(p.rating) + ' · ' : ''}TMDB id ${esc(p.tmdb_id)}</p><p>${esc((p.overview || '').slice(0, 220))}</p></div>`
+        : `<div class="ph">No cover</div><div><span class="badge no">No TMDB match</span><h4>${esc(name)}${$('#year').value ? ' (' + esc($('#year').value) + ')' : ''}</h4><p>${esc(p.reason || 'Your typed name will be used.')}</p></div>`;
+    } catch (e) { $('#prev').innerHTML = `<div class="ph">${esc(e.message)}</div>`; }
+  }, 600);
+}
+$('#name').addEventListener('input', preview); $('#year').addEventListener('input', preview);
+
+/* ---------- upload (3 progress bars) ---------- */
+const bar = (id, pct, txt) => { $('#' + id).style.width = pct + '%'; $('#' + id + 't').textContent = txt ?? pct + '%'; };
+$('#uploadBtn').onclick = () => {
+  const fd = new FormData();
+  ['name', 'year', 'quality', 'language'].forEach(k => fd.append(k, $('#' + k).value.trim()));
+  fd.append('file', chosen);
+  $('#uploadBtn').disabled = true; $('#progress').hidden = false; say($('#upMsg'), '');
+  bar('p1', 0); bar('p2', 0); bar('p3', 0, 'waiting'); $('#p2b').classList.remove('ind'); $('#p3b').classList.remove('ind');
+  const x = new XMLHttpRequest();
+  x.open('POST', '/admin/api/upload'); x.setRequestHeader('X-Requested-With', 'admin'); x.withCredentials = true;
+  x.upload.onprogress = e => e.lengthComputable && bar('p1', Math.round(e.loaded * 100 / e.total));
+  x.onerror = () => fail('Network error while uploading.');
+  x.onload = () => {
+    let j; try { j = JSON.parse(x.responseText); } catch (e) { return fail('Bad response from server.'); }
+    if (!j.ok) return fail(j.error);
+    bar('p1', 100); poll(j.job);
+  };
+  x.send(fd);
+};
+function fail(msg) { say($('#upMsg'), msg, 'bad'); $('#uploadBtn').disabled = false; }
+async function poll(job) {
+  try {
+    const j = await api('/job/' + job);
+    if (j.status === 'sending') { bar('p2', j.percent); }
+    else if (j.status === 'saving') { bar('p2', 100); $('#p3b').classList.add('ind'); $('#p3t').textContent = 'working…'; }
+    else if (j.status === 'done') {
+      bar('p2', 100); $('#p3b').classList.remove('ind'); bar('p3', 100, 'done');
+      const m = j.movie; say($('#upMsg'), `Saved: ${m.name}${m.year ? ' (' + m.year + ')' : ''} · ${m.matched ? 'TMDB cover added' : 'no TMDB match'} · id ${m.id}`, 'good');
+      chosen = null; fileIn.value = ''; $('#fileInfo').textContent = ''; $('#name').value = ''; $('#year').value = ''; preview();
+      loadStats(); page = 1; loadList(); return;
+    } else if (j.status === 'error') { $('#p3b').classList.remove('ind'); return fail(j.message); }
+    setTimeout(() => poll(job), 1000);
+  } catch (e) { fail(e.message); }
+}
+
+/* ---------- movie list ---------- */
+let lt = null;
+async function loadList() {
+  $('#listBar').hidden = false;
+  try {
+    const j = await api('/movies?page=' + page + '&q=' + encodeURIComponent($('#search').value.trim()));
+    pages = j.total_pages || 1;
+    $('#list').innerHTML = j.results.map(m => `
+      <div class="m">
+        ${m.poster ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(m.poster)}" alt="">` : '<div class="ph2">No cover</div>'}
+        <h5>${esc(m.name)}${m.year ? ' (' + m.year + ')' : ''}</h5>
+        <div class="meta"><span class="badge ${m.matched ? 'ok' : 'no'}" style="margin:0">${m.matched ? 'TMDB' : 'no match'}</span>${m.quality ? `<span>${esc(m.quality)}</span>` : ''}<span>${esc(m.size_text)}</span></div>
+        <div class="meta">id ${esc(m.id)}</div>
+        <div class="acts"><button class="btn ghost sm" data-fix="${esc(m.id)}" data-name="${esc(m.name)}" data-year="${m.year || ''}">Fix name</button><button class="btn danger sm" data-del="${esc(m.id)}">Delete</button></div>
+      </div>`).join('') || '<p style="color:var(--mute)">No movies found.</p>';
+    $('#pager').hidden = j.total_pages <= 1; $('#pinfo').textContent = `Page ${page} of ${pages} · ${j.total.toLocaleString()} movies`;
+    $('#pgPrev').disabled = page <= 1; $('#pgNext').disabled = page >= pages;
+  } catch (e) { $('#list').innerHTML = `<p class="msg bad">${esc(e.message)}</p>`; }
+  $('#listBar').hidden = true;
+}
+$('#search').addEventListener('input', () => { clearTimeout(lt); page = 1; lt = setTimeout(loadList, 350); });
+$('#pgPrev').onclick = () => { page--; loadList(); }; $('#pgNext').onclick = () => { page++; loadList(); };
+$('#list').addEventListener('click', async e => {
+  const f = e.target.closest('[data-fix]'), d = e.target.closest('[data-del]');
+  if (f) { fixId = f.dataset.fix; $('#fname').value = f.dataset.name; $('#fyear').value = f.dataset.year; say($('#fmsg'), ''); $('#fixModal').classList.add('open'); }
+  if (d && confirm('Delete this movie from the API? Users will no longer see it.')) {
+    try { await api('/movies/' + d.dataset.del, { method: 'DELETE' }); loadStats(); loadList(); } catch (err) { alert(err.message); }
+  }
+});
+$('#fcancel').onclick = () => $('#fixModal').classList.remove('open');
+$('#fsave').onclick = async () => {
+  $('#fsave').disabled = true; say($('#fmsg'), 'Matching with TMDB…');
+  try {
+    const j = await api('/movies/' + fixId + '/fix', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: $('#fname').value, year: $('#fyear').value }) });
+    $('#fixModal').classList.remove('open'); loadStats(); loadList();
+  } catch (e) { say($('#fmsg'), e.message, 'bad'); }
+  $('#fsave').disabled = false;
+};
+
+/* ---------- boot ---------- */
+(async () => {
+  try {
+    const s = await (await fetch('/admin/api/session', { credentials: 'same-origin' })).json();
+    st = s;
+    if (!s.enabled) { $('#loginView').hidden = false; $('#loginBtn').disabled = true; say($('#loginMsg'), 'Admin panel is disabled. Set ADMIN_PANEL_PASSWORD on the server.', 'bad'); return; }
+    show(s.logged_in);
+  } catch (e) { show(false); }
+})();
+</script>
+</body>
+</html>
